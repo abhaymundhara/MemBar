@@ -55,8 +55,8 @@ fn main() -> Result<(), eframe::Error> {
                 "-- GB".to_string()
             };
             
-            // Create a minimal transparent icon
-            let icon_image = create_minimal_icon();
+            // Use the project logo for the tray icon (fallbacks to a transparent icon on error).
+            let icon_image = create_tray_icon();
             
             let _tray_icon = TrayIconBuilder::new()
                 .with_icon(icon_image)
@@ -142,6 +142,31 @@ fn create_minimal_icon() -> tray_icon::Icon {
     let size = 1;
     let rgba = vec![0, 0, 0, 0]; // Transparent pixel
     tray_icon::Icon::from_rgba(rgba, size, size).expect("Failed to create icon")
+}
+
+fn create_tray_icon() -> tray_icon::Icon {
+    // Keep the tray icon small so it renders well in the macOS menu bar.
+    const TARGET_SIZE: u32 = 18;
+    const LOGO_BYTES: &[u8] = include_bytes!("../logo.png");
+
+    let Ok(image) = image::load_from_memory(LOGO_BYTES) else {
+        return create_minimal_icon();
+    };
+
+    let resized = image.resize(
+        TARGET_SIZE,
+        TARGET_SIZE,
+        image::imageops::FilterType::Lanczos3,
+    );
+    let resized = resized.to_rgba8();
+
+    let mut canvas = image::RgbaImage::from_pixel(TARGET_SIZE, TARGET_SIZE, image::Rgba([0, 0, 0, 0]));
+    let offset_x = ((TARGET_SIZE as i32 - resized.width() as i32) / 2).max(0) as i64;
+    let offset_y = ((TARGET_SIZE as i32 - resized.height() as i32) / 2).max(0) as i64;
+    image::imageops::overlay(&mut canvas, &resized, offset_x, offset_y);
+
+    tray_icon::Icon::from_rgba(canvas.into_raw(), TARGET_SIZE, TARGET_SIZE)
+        .unwrap_or_else(|_| create_minimal_icon())
 }
 
 struct MyApp {

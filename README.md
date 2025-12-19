@@ -40,6 +40,18 @@ A lightweight, native-feeling macOS menu bar application written in Rust that mo
     open "target/release/MemBar.app"
     ```
 
+## Packaging (.app / .dmg)
+
+- **Create a `.app`**: `./bundle.sh` produces `target/release/MemBar.app`.
+- **Create a drag-and-drop `.dmg`**:
+
+  ```bash
+  chmod +x package.sh
+  ./package.sh
+  ```
+
+  Output: `target/release/MemBar.dmg`
+
 ## Development
 
 To run in development mode (note: some window behaviors like Dock suppression might behave differently outside a bundle):

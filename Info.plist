@@ -8,6 +8,8 @@
     <string>MemBar</string>
     <key>CFBundleIdentifier</key>
     <string>com.membar.app</string>
+    <key>CFBundleIconFile</key>
+    <string>MemBar</string>
     <key>CFBundleVersion</key>
     <string>1.0</string>
     <key>CFBundlePackageType</key>
